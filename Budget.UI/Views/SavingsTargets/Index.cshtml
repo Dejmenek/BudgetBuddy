@@ -1,0 +1,99 @@
+@using Budget.Shared.DTOs
+@model List<SavingsTargetViewDTO>
+@{
+    ViewData["Title"] = "Savings Targets";
+}
+
+<div class="container mt-4">
+    <h2>Savings Targets</h2>
+    <button class="btn btn-primary my-3" id="btnCreate" data-url="@Url.Action("Create", "SavingsTargets")">Create New Savings Target</button>
+    @if (Model.Any())
+    {
+        <div class="table-responsive">
+            <table class="table table-striped table-bordered border-primary">
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Description</th>
+                        <th>Target Amount</th>
+                        <th>Current Amount</th>
+                        <th>Remaining</th>
+                        <th>Progress</th>
+                        <th>Target Date</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var target in Model)
+                    {
+                        var progressClass = target.IsCompleted ? "bg-success" : (target.ProgressPercentage >= 75 ? "bg-info" : (target.ProgressPercentage >= 50 ? "bg-warning" : "bg-danger"));
+                        var remainingClass = target.RemainingAmount <= 0 ? "text-success" : (target.RemainingAmount < target.TargetAmount * 0.25m ? "text-warning" : "text-danger");
+                        <tr data-id="@target.SavingsTargetId">
+                            <td>@target.Name</td>
+                            <td>@(target.Description ?? "")</td>
+                            <td>@target.TargetAmount.ToString("C")</td>
+                            <td>@target.CurrentAmount.ToString("C")</td>
+                            <td class="@remainingClass">@target.RemainingAmount.ToString("C")</td>
+                            <td>
+                                <div class="progress" style="height: 20px;">
+                                    <div class="progress-bar @progressClass" role="progressbar" 
+                                         style="width: @target.ProgressPercentage.ToString("F1")%" 
+                                         aria-valuenow="@target.ProgressPercentage" 
+                                         aria-valuemin="0" 
+                                         aria-valuemax="100">
+                                        @target.ProgressPercentage.ToString("F1")%
+                                    </div>
+                                </div>
+                            </td>
+                            <td>@(target.TargetDate?.ToString("MM/dd/yyyy") ?? "No date")</td>
+                            <td>
+                                @if (target.IsCompleted)
+                                {
+                                    <span class="badge bg-success">Completed</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-secondary">In Progress</span>
+                                }
+                            </td>
+                            <td>
+                                <a
+                                    class="btnAddAmount"
+                                    data-url="@Url.Action("AddAmount", "SavingsTargets", new { targetId = target.SavingsTargetId })"
+                                    title="Add Amount">
+                                    <span class="badge bg-primary">+</span>
+                                </a>
+                                <a
+                                    class="btnEdit"
+                                    data-url="@Url.Action("Edit", "SavingsTargets", new { TargetId = target.SavingsTargetId })">
+                                    <img class="icon" src="~/img/edit.svg" />
+                                </a>
+                                <a
+                                    class="btnDelete"
+                                    data-id="@target.SavingsTargetId"
+                                    data-url="@Url.Action("Delete", "SavingsTargets")">
+                                    <img class="icon" src="~/img/delete.svg" />
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+    else
+    {
+        <p class="text-secondary text-center fs-3 mt-4">No savings targets found</p>
+    }
+</div>
+
+@await Html.PartialAsync("_Toast")
+
+<div class="modal fade" id="modal" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content" id="modalContent">
+        </div>
+    </div>
+</div>
+

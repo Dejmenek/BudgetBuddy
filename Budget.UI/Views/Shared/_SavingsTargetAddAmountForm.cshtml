@@ -1,0 +1,31 @@
+@using Budget.Shared.DTOs
+@model SavingsTargetAddAmountDTO
+
+<div class="modal-header">
+    <h5 class="modal-title">Add Amount to Savings Target</h5>
+    <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close">
+        <img class="icon" src="~/img/cross.svg" />
+    </button>
+</div>
+<div class="modal-body">
+    <form id="form" method="post" action="@Url.Action("AddAmount", "SavingsTargets")">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="SavingsTargetId" />
+        <div class="form-group">
+            <label asp-for="Amount" class="control-label"></label>
+            <input asp-for="Amount" class="form-control" type="number" step="0.01" min="0.01" />
+            <span asp-validation-for="Amount" class="text-danger"></span>
+        </div>
+    </form>
+</div>
+<div class="modal-footer">
+    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+    <button type="button" class="btn btn-primary" id="btnSave">Add Amount</button>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}
+

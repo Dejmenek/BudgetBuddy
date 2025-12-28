@@ -1,0 +1,93 @@
+@using Budget.Shared.DTOs
+@model List<MonthlyBudgetViewDTO>
+@{
+    ViewData["Title"] = "Monthly Budgets";
+}
+
+<div class="container mt-4">
+    <h2>Monthly Budgets</h2>
+    
+    <div class="row mb-3">
+        <div class="col-md-6">
+            <form method="get" action="@Url.Action("Index", "Budgets")" class="d-flex gap-2">
+                <select name="year" class="form-control" style="width: auto;">
+                    @foreach (int y in (List<int>)ViewBag.AvailableYears)
+                    {
+                        <option value="@y" selected="@(y == ViewBag.Year)">@y</option>
+                    }
+                </select>
+                <select name="month" class="form-control" style="width: auto;">
+                    @for (int m = 1; m <= 12; m++)
+                    {
+                        var date = new DateTime((int)ViewBag.Year, m, 1);
+                        <option value="@m" selected="@(m == ViewBag.Month)">@date.ToString("MMMM")</option>
+                    }
+                </select>
+                <button type="submit" class="btn btn-secondary">Filter</button>
+            </form>
+        </div>
+        <div class="col-md-6 text-end">
+            <button class="btn btn-primary" id="btnCreate" data-url="@Url.Action("Create", "Budgets")">Create New Budget</button>
+        </div>
+    </div>
+
+    <div class="mb-3">
+        <h4>@ViewBag.MonthName</h4>
+    </div>
+
+    @if (Model.Any())
+    {
+        <div class="table-responsive">
+            <table class="table table-striped table-bordered border-primary">
+                <thead>
+                    <tr>
+                        <th>Category</th>
+                        <th>Budget Amount</th>
+                        <th>Spent</th>
+                        <th>Remaining</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var budget in Model)
+                    {
+                        var remainingClass = budget.RemainingAmount < 0 ? "text-danger" : (budget.RemainingAmount < budget.Amount * 0.1m ? "text-warning" : "text-success");
+                        <tr data-id="@budget.MonthlyBudgetId">
+                            <td>@budget.CategoryName</td>
+                            <td>@budget.Amount.ToString("C")</td>
+                            <td>@(budget.SpentAmount?.ToString("C") ?? "$0.00")</td>
+                            <td class="@remainingClass">@(budget.RemainingAmount?.ToString("C") ?? budget.Amount.ToString("C"))</td>
+                            <td>
+                                <a
+                                    class="btnEdit"
+                                    data-url="@Url.Action("Edit", "Budgets", new { BudgetId = budget.MonthlyBudgetId })">
+                                    <img class="icon" src="~/img/edit.svg" />
+                                </a>
+                                <a
+                                    class="btnDelete"
+                                    data-id="@budget.MonthlyBudgetId"
+                                    data-url="@Url.Action("Delete", "Budgets")">
+                                    <img class="icon" src="~/img/delete.svg" />
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+    else
+    {
+        <p class="text-secondary text-center fs-3 mt-4">No budgets found for @ViewBag.MonthName</p>
+    }
+</div>
+
+@await Html.PartialAsync("_Toast")
+
+<div class="modal fade" id="modal" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content" id="modalContent">
+        </div>
+    </div>
+</div>
+

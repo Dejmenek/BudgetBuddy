@@ -1,0 +1,53 @@
+@using Budget.Shared.DTOs
+@model MonthlyBudgetCreateDTO
+
+<div class="modal-header">
+    <h5 class="modal-title">Create Monthly Budget</h5>
+    <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close">
+        <img class="icon" src="~/img/cross.svg" />
+    </button>
+</div>
+<div class="modal-body">
+    <form id="form" method="post" action="@Url.Action("Create", "Budgets")">
+        @Html.AntiForgeryToken()
+        <div class="form-group">
+            <label asp-for="CategoryId" class="control-label"></label>
+            <select asp-for="CategoryId" class="form-control" asp-items="ViewBag.Categories">
+                <option value="">-- Select Category --</option>
+            </select>
+            <span asp-validation-for="CategoryId" class="text-danger"></span>
+        </div>
+        <div class="form-group">
+            <label asp-for="Year" class="control-label"></label>
+            <input asp-for="Year" class="form-control" type="number" />
+            <span asp-validation-for="Year" class="text-danger"></span>
+        </div>
+        <div class="form-group">
+            <label asp-for="Month" class="control-label"></label>
+            <select asp-for="Month" class="form-control">
+                @for (int m = 1; m <= 12; m++)
+                {
+                    var date = new DateTime(2000, m, 1);
+                    <option value="@m" selected="@(m == Model.Month)">@date.ToString("MMMM")</option>
+                }
+            </select>
+            <span asp-validation-for="Month" class="text-danger"></span>
+        </div>
+        <div class="form-group">
+            <label asp-for="Amount" class="control-label"></label>
+            <input asp-for="Amount" class="form-control" type="number" step="0.01" min="0.01" />
+            <span asp-validation-for="Amount" class="text-danger"></span>
+        </div>
+    </form>
+</div>
+<div class="modal-footer">
+    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+    <button type="button" class="btn btn-primary" id="btnSave">Save</button>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}
+
